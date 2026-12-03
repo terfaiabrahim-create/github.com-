@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>طرفاية للمناوبة</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#17251c;font-family:Arial,sans-serif;padding:18px;line-height:1.6}
+main{max-width:520px;margin:auto;background:white;border-radius:20px;padding:20px;box-shadow:0 5px 24px #00000012}
+h1{font-size:24px;margin:0 0 6px;color:#14532d}p{color:#647067;margin-top:0}
+.rate{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e8eee9;gap:10px}
+label{display:block;font-weight:bold;margin:18px 0 7px}
+textarea{width:100%;min-height:105px;border:1px solid #cbd5ce;border-radius:12px;padding:12px;font-size:16px;direction:ltr;text-align:left}
+button{width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:bold;margin-top:14px;background:#166534;color:white}
+button.secondary{background:#e8eee9;color:#17251c}
+small{color:#68766c}.result{display:none;margin-top:20px;background:#f0f7f1;border-radius:14px;padding:15px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #dce8df}
+.total{font-size:25px;font-weight:bold;color:#166534;margin-top:12px}
+.error{color:#b42318;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>طرفاية للمناوبة</h1>
+<p><strong>طرفاية</strong> — رفيقك في تنظيم المناوبات وحساب مستحقات أيام العمل.</p>
+<p>أدخل تواريخ أيام العمل، وسيُحسب الأجر حسب نوع اليوم.</p>
+<div class="rate"><span>الأيام العادية (الأحد–الخميس)</span><b>1,719.90 دج</b></div>
+<div class="rate"><span>نهاية الأسبوع (الجمعة والسبت)</span><b>1,965.60 دج</b></div>
+<div class="rate"><span>الأعياد الدينية والوطنية</span><b>2,293.20 دج</b></div>
+<label for="worked">1. تواريخ أيام العمل</label>
+<textarea id="worked" placeholder="مثال:&#10;2026-12-01&#10;2026-12-02&#10;2026-12-04"></textarea>
+<small>اكتب كل تاريخ في سطر بصيغة YYYY-MM-DD.</small>
+<label for="holidays">2. تواريخ الأعياد التي عملت فيها</label>
+<textarea id="holidays" placeholder="مثال:&#10;2026-12-11"></textarea>
+<small>العيد له الأولوية حتى لو صادف الجمعة أو السبت.</small>
+<div id="error" class="error"></div>
+<button onclick="calculate()">احسب الراتب</button>
+<section id="result" class="result">
+<h3>نتيجة الحساب</h3>
+<div class="line"><span>الأيام العادية</span><b id="normal"></b></div>
+<div class="line"><span>أيام نهاية الأسبوع</span><b id="weekend"></b></div>
+<div class="line"><span>أيام الأعياد</span><b id="holiday"></b></div>
+<div class="line"><span>مجموع أيام العمل</span><b id="days"></b></div>
+<div class="total">الإجمالي: <span id="total"></span> دج</div>
+</section>
+<button class="secondary" onclick="resetAll()">مسح البيانات</button>
+</main>
+<script>
+const money=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function dates(id){return document.getElementById(id).value.split(/[\s,،;]+/).map(x=>x.trim()).filter(Boolean)}
+function valid(s){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return false;let [y,m,d]=s.split('-').map(Number);let x=new Date(Date.UTC(y,m-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d}
+function calculate(){
+ let work=[...new Set(dates('worked'))], holidays=new Set(dates('holidays'));
+ let err=document.getElementById('error');err.textContent='';
+ if(!work.length){err.textContent='أدخل تواريخ أيام العمل أولاً.';return}
+ if(!work.every(valid)||![...holidays].every(valid)){err.textContent='تحقق من صحة التواريخ. استعمل الصيغة YYYY-MM-DD.';return}
+ let n=0,w=0,h=0;
+ work.forEach(s=>{if(holidays.has(s)){h++;return}let day=new Date(s+'T00:00:00Z').getUTCDay();if(day===5||day===6)w++;else n++});
+ document.getElementById('normal').textContent=n+' × 1,719.90 = '+money(n*1719.9)+' دج';
+ document.getElementById('weekend').textContent=w+' × 1,965.60 = '+money(w*1965.6)+' دج';
+ document.getElementById('holiday').textContent=h+' × 2,293.20 = '+money(h*2293.2)+' دج';
+ document.getElementById('days').textContent=n+w+h;
+ document.getElementById('total').textContent=money(n*1719.9+w*1965.6+h*2293.2);
+ document.getElementById('result').style.display='block';
+}
+function resetAll(){document.getElementById('worked').value='';document.getElementById('holidays').value='';document.getElementById('result').style.display='none';document.getElementById('error').textContent=''}
+</script>
+</body></html>
